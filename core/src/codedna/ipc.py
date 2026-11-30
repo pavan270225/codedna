@@ -60,10 +60,10 @@ class IPCServer:
 
         try:
             while True:
-                line = await reader.readline()
-                if not line:
+                line_bytes = await reader.readline()
+                if not line_bytes:
                     break
-                line = line.decode().strip()
+                line = line_bytes.decode().strip()
                 if not line:
                     continue
 
@@ -78,7 +78,11 @@ class IPCServer:
                     await writer.drain()
         finally:
             writer.close()
-            await writer.wait_closed()
+            # wait_closed() can hang on stdio pipes; skip for clean shutdown
+            try:
+                await asyncio.wait_for(writer.wait_closed(), timeout=1.0)
+            except (asyncio.TimeoutError, RuntimeError):
+                pass
 
     async def handle_request(self, request: dict[str, Any]) -> Response:
         req_id = request.get("id", -1)

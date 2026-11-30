@@ -24,6 +24,9 @@ export class IPCClient extends EventEmitter {
     private requestId = 0;
     private buffer = '';
     private connected = false;
+    private reconnectAttempts = 0;
+    private readonly maxReconnectAttempts = 5;
+    private readonly baseReconnectDelay = 1000; // ms
 
     constructor(pythonPath: string) {
         super();
@@ -34,6 +37,7 @@ export class IPCClient extends EventEmitter {
         this.process = proc;
         this.buffer = '';
         this.connected = true;
+        this.reconnectAttempts = 0;
 
         proc.stdout?.on('data', (data: Buffer) => {
             this.buffer += data.toString();
@@ -47,11 +51,30 @@ export class IPCClient extends EventEmitter {
         proc.on('exit', (code: number) => {
             this.connected = false;
             this.emit('exit', code);
+            this.scheduleReconnect();
         });
 
         proc.on('error', (err: Error) => {
             this.emit('error', err);
+            this.scheduleReconnect();
         });
+    }
+
+    private scheduleReconnect() {
+        if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+            console.error('CodeDNA: Max reconnection attempts reached');
+            return;
+        }
+
+        this.reconnectAttempts++;
+        const delay = this.baseReconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
+        console.log(`CodeDNA: Scheduling reconnect attempt ${this.reconnectAttempts} in ${delay}ms`);
+
+        setTimeout(() => {
+            if (!this.connected) {
+                this.emit('reconnect');
+            }
+        }, delay);
     }
 
     private processBuffer() {

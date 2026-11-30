@@ -165,8 +165,8 @@ def server(llm: bool, llm_provider: str, llm_model: str, llm_api_key_env: str) -
             model=llm_model,
             api_key_env=llm_api_key_env,
         )
-        llm_classifier = LLMClassifier(llm_config)
-        if llm_classifier.enabled:
+        llm_classifier: LLMClassifier | None = LLMClassifier(llm_config)
+        if llm_classifier is not None and llm_classifier.enabled:
             console.print(f"[green]LLM classifier enabled:[/green] {llm_provider}/{llm_model}")
         else:
             console.print(f"[yellow]LLM classifier disabled:[/yellow] {llm_api_key_env} not set")

@@ -69,10 +69,12 @@ class Store:
                     attr.confidence,
                     attr.timestamp.isoformat(),
                     attr.source_hint,
-                    attr.metadata,
+                    json.dumps(attr.metadata),
                 ),
             )
-            return cur.lastrowid
+            rowid = cur.lastrowid
+            assert rowid is not None
+            return rowid
 
     def add_batch(self, attrs: list[Attribution]) -> list[int]:
         with self._conn() as conn:
@@ -94,7 +96,9 @@ class Store:
                         json.dumps(a.metadata),
                     ),
                 )
-                ids.append(cur.lastrowid)
+                rowid = cur.lastrowid
+                assert rowid is not None
+                ids.append(rowid)
             return ids
 
     def get_for_file(self, file: Path) -> list[Attribution]:

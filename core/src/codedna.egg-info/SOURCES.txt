@@ -4,7 +4,6 @@ pyproject.toml
 core/src/codedna/__init__.py
 core/src/codedna/classifier.py
 core/src/codedna/cli.py
-core/src/codedna/events.py
 core/src/codedna/header.py
 core/src/codedna/ipc.py
 core/src/codedna/llm_classifier.py

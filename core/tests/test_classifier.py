@@ -211,3 +211,75 @@ class TestClassifier:
         assert len(regions) == 1
         assert regions[0].start_line == 1
         assert regions[0].end_line == 10
+
+    def test_classify_batch_out_of_order_events(self):
+        """Events should be grouped correctly even if not sorted by timestamp."""
+        events = [
+            EditEvent(
+                file=Path("test.py"),
+                start_line=2,
+                end_line=2,
+                inserted_text="line 2\n",
+                deleted_text="",
+                timestamp=1100,  # Later timestamp first
+                duration_ms=50,
+            ),
+            EditEvent(
+                file=Path("test.py"),
+                start_line=1,
+                end_line=1,
+                inserted_text="line 1\n",
+                deleted_text="",
+                timestamp=1000,  # Earlier timestamp second
+                duration_ms=50,
+            ),
+        ]
+        attrs = self.classifier.classify_batch(events)
+        assert len(attrs) == 1  # Should be grouped despite order
+        assert attrs[0].metadata.get("event_count") == 2
+
+    def test_classify_batch_gap_exceeds_window(self):
+        """Events with gap > grouping_window_ms should not be grouped."""
+        events = [
+            EditEvent(
+                file=Path("test.py"),
+                start_line=1,
+                end_line=1,
+                inserted_text="line 1\n",
+                deleted_text="",
+                timestamp=1000,
+                duration_ms=50,
+            ),
+            EditEvent(
+                file=Path("test.py"),
+                start_line=2,
+                end_line=2,
+                inserted_text="line 2\n",
+                deleted_text="",
+                timestamp=2000,  # 1000ms gap > 500ms window
+                duration_ms=50,
+            ),
+        ]
+        attrs = self.classifier.classify_batch(events)
+        assert len(attrs) == 2  # Should NOT be grouped
+        for attr in attrs:
+            assert attr.metadata.get("event_count", 1) == 1
+
+    def test_classify_batch_same_file_different_windows(self):
+        """Three events: first two grouped, third separate due to time gap."""
+        events = [
+            EditEvent(file=Path("test.py"), start_line=1, end_line=1, inserted_text="a\n", deleted_text="", timestamp=1000, duration_ms=50),
+            EditEvent(file=Path("test.py"), start_line=2, end_line=2, inserted_text="b\n", deleted_text="", timestamp=1100, duration_ms=50),  # 100ms gap - grouped
+            EditEvent(file=Path("test.py"), start_line=3, end_line=3, inserted_text="c\n", deleted_text="", timestamp=2000, duration_ms=50),  # 900ms gap - separate
+        ]
+        attrs = self.classifier.classify_batch(events)
+        assert len(attrs) == 2
+        grouped = next(a for a in attrs if a.metadata.get("event_count") == 2)
+        single = next(a for a in attrs if a.metadata.get("event_count", 1) == 1)
+        assert grouped.metadata["event_count"] == 2
+        assert single.metadata.get("event_count", 1) == 1
+
+    def test_classify_batch_empty(self):
+        """Empty event list should return empty attributions."""
+        attrs = self.classifier.classify_batch([])
+        assert attrs == []

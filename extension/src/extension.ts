@@ -23,6 +23,12 @@ export function activate(context: vscode.ExtensionContext) {
     statusBar = new StatusBarManager(ipcClient);
     gutterDecorations = new GutterDecorations(ipcClient);
 
+    // Handle reconnection
+    ipcClient.on('reconnect', () => {
+        console.log('CodeDNA: Reconnecting to IPC server...');
+        startIPCServer(pythonPath);
+    });
+
     // Start IPC server
     startIPCServer(pythonPath);
 
