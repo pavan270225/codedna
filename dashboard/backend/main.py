@@ -168,22 +168,6 @@ async def get_files() -> list[str]:
     return files
 
 
-@app.get("/api/trends")
-async def get_trends(days: int = Query(30, ge=1, le=365)) -> dict[str, Any]:
-    """Get H/AI trends over time (placeholder for future implementation)."""
-    from datetime import datetime, timedelta
-
-    all_attrs = store.get_all()
-    human, ai = store.get_ratio()
-
-    return {
-        "period_days": days,
-        "current": {"human": human, "ai": ai},
-        "daily": [],
-        "message": "Trends require time-series data collection - not yet implemented",
-    }
-
-
 # Serve frontend static files
 frontend_dist = Path(__file__).parent.parent / "frontend" / "dist"
 

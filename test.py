@@ -1,3 +1,4 @@
+// codedna: {"version":1,"regions":[{"start_line":1,"end_line":5,"label":"human","confidence":0.8,"author":"human","rules":[]},{"start_line":1,"end_line":5,"label":"human","confidence":0.8,"author":"human","rules":[]},{"start_line":1,"end_line":5,"label":"human","confidence":0.8,"author":"human","rules":[]},{"start_line":1,"end_line":5,"label":"human","confidence":0.8,"author":"human","rules":[]},{"start_line":6,"end_line":20,"label":"ai-generated","confidence":0.9,"author":"copilot","rules":[]},{"start_line":6,"end_line":20,"label":"ai-generated","confidence":0.9,"author":"copilot","rules":[]},{"start_line":6,"end_line":20,"label":"ai-generated","confidence":0.9,"author":"copilot","rules":[]},{"start_line":6,"end_line":20,"label":"ai-generated","confidence":0.9,"author":"copilot","rules":[]}],"used_by":[],"rules":[],"updated_at":"2026-11-23T15:33:02.323639"}
 def hello():
     return 42
 x0 = 0

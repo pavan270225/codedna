@@ -1,5 +1,6 @@
 """LLM-assisted classifier for higher accuracy (opt-in)."""
 from __future__ import annotations
+import asyncio
 import os
 from dataclasses import dataclass
 from typing import Optional
@@ -79,10 +80,13 @@ Example: ai-generated,0.85"""
 
     async def _call_openai(self, prompt: str) -> tuple[AttributionLabel, float]:
         client = await self._get_client()
+        api_key = self.api_key
+        if api_key is None:
+            raise RuntimeError("OpenAI API key not set")
         response = await client.post(
             "https://api.openai.com/v1/chat/completions",
             headers={
-                "Authorization": f"Bearer {self.api_key}",
+                "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
             json={
@@ -98,10 +102,13 @@ Example: ai-generated,0.85"""
 
     async def _call_anthropic(self, prompt: str) -> tuple[AttributionLabel, float]:
         client = await self._get_client()
+        api_key = self.api_key
+        if api_key is None:
+            raise RuntimeError("Anthropic API key not set")
         response = await client.post(
             "https://api.anthropic.com/v1/messages",
             headers={
-                "x-api-key": self.api_key,
+                "x-api-key": api_key,
                 "Content-Type": "application/json",
                 "anthropic-version": "2023-06-01",
             },
@@ -167,11 +174,8 @@ Example: ai-generated,0.85"""
             return attr
 
     async def classify_batch(self, events: list[EditEvent]) -> list[Attribution]:
-        """Classify a batch of events."""
-        results = []
-        for event in events:
-            results.append(await self.classify(event))
-        return results
+        """Classify a batch of events in parallel."""
+        return await asyncio.gather(*[self.classify(e) for e in events])
 
 
 async def create_llm_classifier(

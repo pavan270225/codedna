@@ -1,7 +1,7 @@
 {
   "name": "codedna",
   "displayName": "CodeDNA",
-  "description": "Local AI-code attribution with in-source provenance. Tracks Human vs AI edits, shows H/AI ratio in status bar.",
+  "description": "Local AI-code attribution with in-source provenance. Tracks Human vs AI edits, shows H/AI ratio in status bar, plus git analytics, anomaly detection, NLP analysis, productivity metrics, and GitHub integration.",
   "version": "0.1.0",
   "publisher": "codedna",
   "license": "MIT",
@@ -37,6 +37,96 @@
         "command": "codedna.openSettings",
         "title": "CodeDNA: Open Settings",
         "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.gitHistory",
+        "title": "CodeDNA: Show Git History",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.gitStats",
+        "title": "CodeDNA: Show Repository Statistics",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.detectAnomalies",
+        "title": "CodeDNA: Detect Anomalies",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.showAnomalyReport",
+        "title": "CodeDNA: Show Anomaly Report",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.nlpAnalyze",
+        "title": "CodeDNA: Analyze Commit Messages (NLP)",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.nlpTopics",
+        "title": "CodeDNA: Show Topics",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.nlpSentiment",
+        "title": "CodeDNA: Show Sentiment Timeline",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.nlpDrift",
+        "title": "CodeDNA: Show Topic Drift",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.nlpKeywords",
+        "title": "CodeDNA: Show Keyword Trends",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.productivity",
+        "title": "CodeDNA: Show Productivity Metrics",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.burnoutRisk",
+        "title": "CodeDNA: Show Burnout Risk",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.aiClassify",
+        "title": "CodeDNA: AI Classify File",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.dashboardOpen",
+        "title": "CodeDNA: Open Dashboard",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.dashboardStart",
+        "title": "CodeDNA: Start Dashboard Server",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.dashboardStop",
+        "title": "CodeDNA: Stop Dashboard Server",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.githubAuth",
+        "title": "CodeDNA: Configure GitHub Auth",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.githubCollect",
+        "title": "CodeDNA: Collect GitHub Repo Data",
+        "category": "CodeDNA"
+      },
+      {
+        "command": "codedna.githubRepos",
+        "title": "CodeDNA: List GitHub Repositories",
+        "category": "CodeDNA"
       }
     ],
     "configuration": {
@@ -66,6 +156,91 @@
           "type": "boolean",
           "default": false,
           "description": "Automatically write provenance headers on save"
+        },
+        "codedna.anomalyEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable anomaly detection on commit patterns"
+        },
+        "codedna.anomalyContamination": {
+          "type": "number",
+          "default": 0.1,
+          "minimum": 0,
+          "maximum": 0.5,
+          "description": "Expected fraction of outliers for Isolation Forest (0-0.5)"
+        },
+        "codedna.anomalyWindowDays": {
+          "type": "integer",
+          "default": 7,
+          "minimum": 1,
+          "maximum": 90,
+          "description": "Analysis window in days for anomaly detection"
+        },
+        "codedna.nlpEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable NLP analysis of commit messages"
+        },
+        "codedna.nlpMethod": {
+          "type": "string",
+          "default": "auto",
+          "enum": ["auto", "vader", "bertopic", "lda"],
+          "description": "Topic modeling method for NLP analysis"
+        },
+        "codedna.productivityEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable productivity metrics analysis"
+        },
+        "codedna.workHoursStart": {
+          "type": "integer",
+          "default": 9,
+          "minimum": 0,
+          "maximum": 23,
+          "description": "Work hours start (0-23)"
+        },
+        "codedna.workHoursEnd": {
+          "type": "integer",
+          "default": 17,
+          "minimum": 0,
+          "maximum": 23,
+          "description": "Work hours end (0-23)"
+        },
+        "codedna.aiClassifierModel": {
+          "type": "string",
+          "default": "ensemble",
+          "enum": ["codebert", "heuristic", "ensemble"],
+          "description": "Model to use for AI code classification"
+        },
+        "codedna.aiClassifierWeight": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Weight for CodeBERT in ensemble (0-1)"
+        },
+        "codedna.dashboardPort": {
+          "type": "integer",
+          "default": 8080,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Port for dashboard web server"
+        },
+        "codedna.dashboardAutoStart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically start dashboard server on extension activation"
+        },
+        "codedna.githubToken": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub Personal Access Token (or set GITHUB_TOKEN environment variable)",
+          "markdownDescription": "GitHub Personal Access Token. **Do not commit this to version control.** Consider using the `GITHUB_TOKEN` environment variable instead."
+        },
+        "codedna.githubTokenEnv": {
+          "type": "string",
+          "default": "GITHUB_TOKEN",
+          "description": "Environment variable name for GitHub token"
         }
       }
     },
@@ -75,8 +250,103 @@
         "key": "ctrl+shift+c",
         "mac": "cmd+shift+c",
         "when": "editorTextFocus"
+      },
+      {
+        "command": "codedna.showRatio",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codedna.gitHistory",
+        "key": "ctrl+shift+g",
+        "mac": "cmd+shift+g",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "codedna.productivity",
+        "key": "ctrl+shift+p",
+        "mac": "cmd+shift+p",
+        "when": "editorTextFocus"
       }
-    ]
+    ],
+    "views": {
+      "codedna": [
+        {
+          "id": "codedna.attributionView",
+          "name": "Attribution",
+          "icon": "$(pulse)"
+        },
+        {
+          "id": "codedna.gitView",
+          "name": "Git Analytics",
+          "icon": "$(git-branch)"
+        },
+        {
+          "id": "codedna.anomalyView",
+          "name": "Anomalies",
+          "icon": "$(alert)"
+        },
+        {
+          "id": "codedna.nlpView",
+          "name": "NLP Analysis",
+          "icon": "$(comment-discussion)"
+        },
+        {
+          "id": "codedna.productivityView",
+          "name": "Productivity",
+          "icon": "$(graph)"
+        },
+        {
+          "id": "codedna.dashboardView",
+          "name": "Dashboard",
+          "icon": "$(globe)"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codedna",
+          "title": "CodeDNA",
+          "icon": "media/codedna-icon.svg"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "codedna.showReport",
+          "when": "view == codedna.attributionView",
+          "group": "navigation"
+        },
+        {
+          "command": "codedna.gitHistory",
+          "when": "view == codedna.gitView",
+          "group": "navigation"
+        },
+        {
+          "command": "codedna.showAnomalyReport",
+          "when": "view == codedna.anomalyView",
+          "group": "navigation"
+        },
+        {
+          "command": "codedna.nlpAnalyze",
+          "when": "view == codedna.nlpView",
+          "group": "navigation"
+        },
+        {
+          "command": "codedna.productivity",
+          "when": "view == codedna.productivityView",
+          "group": "navigation"
+        },
+        {
+          "command": "codedna.dashboardOpen",
+          "when": "view == codedna.dashboardView",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

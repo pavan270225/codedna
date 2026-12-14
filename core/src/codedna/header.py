@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -11,11 +12,6 @@ from .models import ProvenanceHeader, ProvenanceRegion, AttributionLabel
 
 class HeaderWriter:
     """Write and manage codedna: provenance headers in source files."""
-
-    HEADER_PATTERN = re.compile(
-        r'^(?:(?://|#|<!--|%)\s*)?codedna:\s*(\{.*?\})\s*(?:-->)?\s*$',
-        re.MULTILINE
-    )
 
     def __init__(self, enabled: bool = True):
         self.enabled = enabled
@@ -29,11 +25,16 @@ class HeaderWriter:
         language = ProvenanceHeader.detect_language(file_path)
         comment = header.to_comment(language)
 
-        # Check if header already exists
-        match = self.HEADER_PATTERN.search(content)
+        # Check if header already exists using HeaderParser patterns
+        match = None
+        for pattern in HeaderParser.PATTERNS:
+            match = pattern.search(content)
+            if match:
+                break
+
         if match:
-            # Replace existing header
-            new_content = self.HEADER_PATTERN.sub(comment.rstrip(), content, count=1)
+            # Replace existing header using the matched pattern
+            new_content = match.re.sub(comment.rstrip(), content, count=1)
         else:
             # Insert at top of file (after shebang if present)
             new_content = self._insert_at_top(content, comment)
@@ -53,28 +54,30 @@ class HeaderWriter:
     def remove_header(self, file_path: Path) -> bool:
         """Remove the codedna header from a file."""
         content = file_path.read_text(encoding="utf-8")
-        match = self.HEADER_PATTERN.search(content)
-        if match:
-            new_content = self.HEADER_PATTERN.sub("", content, count=1)
-            file_path.write_text(new_content, encoding="utf-8")
-            return True
+        for pattern in HeaderParser.PATTERNS:
+            match = pattern.search(content)
+            if match:
+                new_content = pattern.sub("", content, count=1)
+                file_path.write_text(new_content, encoding="utf-8")
+                return True
         return False
 
     def read_header(self, file_path: Path) -> ProvenanceHeader | None:
         """Read and parse the codedna header from a file."""
         content = file_path.read_text(encoding="utf-8")
-        match = self.HEADER_PATTERN.search(content)
-        if match:
-            try:
-                return ProvenanceHeader.from_json(match.group(1))
-            except Exception:
-                return None
+        for pattern in HeaderParser.PATTERNS:
+            match = pattern.search(content)
+            if match:
+                try:
+                    return ProvenanceHeader.from_json(match.group(1))
+                except (json.JSONDecodeError, KeyError, ValueError, OSError):
+                    continue
         return None
 
     def has_header(self, file_path: Path) -> bool:
         """Check if file has a codedna header."""
         content = file_path.read_text(encoding="utf-8")
-        return bool(self.HEADER_PATTERN.search(content))
+        return any(pattern.search(content) for pattern in HeaderParser.PATTERNS)
 
 
 class HeaderParser:
@@ -100,7 +103,7 @@ class HeaderParser:
             if match:
                 try:
                     return ProvenanceHeader.from_json(match.group(1))
-                except Exception:
+                except (json.JSONDecodeError, KeyError, ValueError):
                     continue
         return None
 
@@ -136,7 +139,7 @@ def round_trip_test(file_path: Path, header: ProvenanceHeader) -> bool:
             and read_header.used_by == header.used_by
             and read_header.rules == header.rules
         )
-    except Exception:
+    except (json.JSONDecodeError, KeyError, ValueError, OSError):
         # Restore on error
         file_path.write_text(original_content, encoding="utf-8")
         return False

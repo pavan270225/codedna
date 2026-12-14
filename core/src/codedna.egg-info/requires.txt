@@ -1,5 +1,7 @@
 click>=8.1
 rich>=13.0
+
+[ast]
 tree-sitter>=0.22
 tree-sitter-python>=0.22
 tree-sitter-typescript>=0.22

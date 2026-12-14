@@ -1,16 +1,16 @@
 {
   "without_headers": {
-    "avg_questions": 3.06,
-    "avg_retries": 2.61,
-    "success_rate": 0.78
+    "avg_questions": 3.37,
+    "avg_retries": 2.68,
+    "success_rate": 0.81
   },
   "with_headers": {
-    "avg_questions": 1.25,
-    "avg_retries": 1.24,
-    "success_rate": 0.61
+    "avg_questions": 1.17,
+    "avg_retries": 1.16,
+    "success_rate": 0.59
   },
   "improvement": {
-    "questions_reduction_pct": 59.150326797385624,
-    "retries_reduction_pct": 52.490421455938694
+    "questions_reduction_pct": 65.28189910979229,
+    "retries_reduction_pct": 56.71641791044777
   }
 }
