@@ -208,12 +208,24 @@ class Classifier:
         return self._merge_adjacent(regions)
 
     def _merge_adjacent(self, regions: list[ProvenanceRegion]) -> list[ProvenanceRegion]:
-        """Merge adjacent regions with same label and similar confidence."""
+        """Merge adjacent/overlapping regions with same label and similar confidence."""
         if not regions:
             return []
 
-        merged = [regions[0]]
-        for region in regions[1:]:
+        # First: deduplicate exact duplicates (same start, end, label)
+        unique = []
+        for region in regions:
+            if not any(
+                r.start_line == region.start_line
+                and r.end_line == region.end_line
+                and r.label == region.label
+                for r in unique
+            ):
+                unique.append(region)
+
+        # Then: merge adjacent regions
+        merged = [unique[0]]
+        for region in unique[1:]:
             last = merged[-1]
             if (
                 region.start_line == last.end_line + 1
