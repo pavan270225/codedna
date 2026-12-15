@@ -1,3 +1,5 @@
+import { forwardRef } from 'react';
+
 interface StatCardProps {
   title: string;
   value: string | number;
@@ -6,41 +8,33 @@ interface StatCardProps {
   subtitle?: string;
 }
 
-export function StatCard({ title, value, icon, color, subtitle }: StatCardProps) {
-  return (
-    <div style={{
-      background: 'var(--vscode-editor-background)',
-      border: '1px solid var(--vscode-panel-border)',
-      borderRadius: '8px',
-      padding: '16px',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: '8px',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <div style={{
-          background: `${color}20`,
-          color,
-          padding: '8px',
-          borderRadius: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
+export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
+  ({ title, value, icon, color, subtitle }, ref) => (
+    <div
+      ref={ref}
+      className="card animate-fade-in"
+    >
+      <div className="flex items-center gap-3">
+        <div
+          className="flex items-center justify-center rounded-md"
+          style={{
+            backgroundColor: `${color}20`,
+            color,
+            padding: '8px',
+          }}
+        >
           {icon}
         </div>
-        <span style={{ fontSize: '14px', color: 'var(--vscode-descriptionForeground)' }}>
-          {title}
-        </span>
+        <span className="text-text-muted text-sm">{title}</span>
       </div>
-      <div style={{ fontSize: '28px', fontWeight: '600', color: 'var(--vscode-foreground)' }}>
+      <div className="text-3xl font-semibold text-text-primary">
         {value}
       </div>
       {subtitle && (
-        <div style={{ fontSize: '12px', color: 'var(--vscode-descriptionForeground)' }}>
-          {subtitle}
-        </div>
+        <div className="text-text-muted text-xs">{subtitle}</div>
       )}
     </div>
-  );
-}
+  )
+);
+
+StatCard.displayName = 'StatCard';
