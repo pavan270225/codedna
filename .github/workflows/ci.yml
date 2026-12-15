@@ -124,16 +124,16 @@ jobs:
       - name: Check AI ratio threshold
         run: |
           codedna scan . --format json | python3 -c "
-import json, sys
-data = json.load(sys.stdin)
-total_ai = sum(len([a for a in f.get('attributions', []) if a['label'] in ['ai-generated', 'ai-modified']]) for f in data)
-total_all = sum(len(f.get('attributions', [])) for f in data)
-if total_all > 0:
-    pct = (total_ai / total_all) * 100
-    print(f'AI ratio: {pct:.1f}%')
-    if pct > 30:
-        print('::error::AI code exceeds 30% threshold')
-        sys.exit(1)
-else:
-    print('No attribution data found')
-"
+            import json, sys
+            data = json.load(sys.stdin)
+            total_ai = sum(len([a for a in f.get('attributions', []) if a['label'] in ['ai-generated', 'ai-modified']]) for f in data)
+            total_all = sum(len(f.get('attributions', [])) for f in data)
+            if total_all > 0:
+                pct = (total_ai / total_all) * 100
+                print(f'AI ratio: {pct:.1f}%')
+                if pct > 30:
+                    print('::error::AI code exceeds 30% threshold')
+                    sys.exit(1)
+            else:
+                print('No attribution data found')
+          "
